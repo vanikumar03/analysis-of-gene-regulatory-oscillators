@@ -1,0 +1,9 @@
+{
+  "replay": true,
+  "nonnegative": true,
+  "immigration_death_expected": 4.0,
+  "observed_mean": 4.0075,
+  "observed_variance": 4.313226817042606,
+  "n": 400,
+  "constant_h1_zero": true
+}

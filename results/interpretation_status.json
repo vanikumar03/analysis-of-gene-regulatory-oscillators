@@ -1,0 +1,6 @@
+{
+  "mode": "full",
+  "scientific_run": true,
+  "external_validation": "See external_status.json or external_provenance.json",
+  "instructions": "Check completion and replicate audits; missing modules and failed runs require attention."
+}

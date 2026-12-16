@@ -1,0 +1,19 @@
+{
+  "frozen": {
+    "version": "2.0.0",
+    "mode": "full",
+    "lag": 8,
+    "dim": 3,
+    "points": 160,
+    "period_band": [
+      11.999999999999998,
+      47.99999999999999
+    ],
+    "development_n": 30,
+    "objective": "Pairwise ranking AUC: noisy sine vs damped and AR1",
+    "candidate_file_hash": "712876742fb805e24f6ad3d254628a34733722064f2a1bd72d6fadc1e4c8a8e3"
+  },
+  "N": 40,
+  "K1": 10.0,
+  "K2": 0.1
+}

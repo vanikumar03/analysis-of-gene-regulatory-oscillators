@@ -1,0 +1,9 @@
+module,exists,csv_count
+01_math,True,4
+development,True,2
+03_evaluation,True,4
+04_observation,True,5
+05_topology,True,7
+06_promoters,True,4
+07_phase,True,5
+08_external,True,0
