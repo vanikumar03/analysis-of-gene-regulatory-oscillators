@@ -56,17 +56,15 @@ A recurring theme is that different measurements capture different aspects of a 
 
 For each of the three genes, the model describes how the corresponding mRNA and protein concentrations change over time. The equations are
 
-\[
-\dot m_i = \alpha_0 + \frac{\alpha}{1+p_{i-1}^{n}} - m_i,
+$$\dot m_i = \alpha_0 + \frac{\alpha}{1+p_{i-1}^{n}} - m_i,
 \qquad
-\dot p_i = \beta(m_i-p_i),
-\]
+\dot p_i = \beta(m_i-p_i)$$
 
 where the gene indices are cyclic: the protein repressing gene 1 is protein 3, the protein repressing gene 2 is protein 1, and the protein repressing gene 3 is protein 2.
 
-Here, \(m_i\) and \(p_i\) are the mRNA and protein concentrations for gene \(i\). The first equation describes mRNA production and degradation. Its production rate has two parts: a small background production rate, \(\alpha_0\), and a larger production term, \(\alpha\), which is reduced by the preceding protein. The exponent \(n\) controls how sharply repression changes with protein concentration. The second equation describes protein production from mRNA and protein degradation, with rate parameter \(\beta\).
+Here, $m_i$ and $p_i$ are the mRNA and protein concentrations for gene $i$. The first equation describes mRNA production and degradation. Its production rate has two parts: a small background production rate, $\alpha_0$, and a larger production term, $\alpha$, which is reduced by the preceding protein. The exponent $n$ controls how sharply repression changes with protein concentration. The second equation describes protein production from mRNA and protein degradation, with rate parameter $\beta$.
 
-The default parameters are \(\alpha=50\), \(\alpha_0=0.1\), \(\beta=0.5\), and \(n=3\). The initial concentrations are \((0,1,2,0,1,2)\), in the model's state ordering. Time is measured in units scaled by the mRNA degradation time. Concentration and system-size parameters are model scales; they have not been calibrated to a particular bacterial strain.
+The default parameters are $\alpha=50$, $\alpha_0=0.1$, $\beta=0.5$, and $n=3$. The initial concentrations are $(0,1,2,0,1,2)$, in the model's state ordering. Time is measured in units scaled by the mRNA degradation time. Concentration and system-size parameters are model scales; they have not been calibrated to a particular bacterial strain.
 
 ### From differential equations to reaction events
 
@@ -74,12 +72,12 @@ The stochastic version represents the same processes as individual events. For e
 
 | Event | What happens | Stochastic event rate (propensity) |
 |---|---|---|
-| Transcription | One mRNA molecule is produced | \(\Omega\left[\alpha_0+\dfrac{\alpha}{1+(P_{i-1}/\Omega)^n}\right]\) |
-| mRNA degradation | One mRNA molecule is removed | \(M_i\) |
-| Translation | One protein is produced; the mRNA remains | \(\beta M_i\) |
-| Protein degradation | One protein molecule is removed | \(\beta P_i\) |
+| Transcription | One mRNA molecule is produced | $\Omega\left[\alpha_0+\dfrac{\alpha}{1+(P_{i-1}/\Omega)^n}\right]$ |
+| mRNA degradation | One mRNA molecule is removed | $M_i$ |
+| Translation | One protein is produced; the mRNA remains | $\beta M_i$ |
+| Protein degradation | One protein molecule is removed | $\beta P_i$ |
 
-Capital letters denote molecule counts, while lower-case letters denote concentrations. The parameter \(\Omega\) sets the scale connecting molecule counts to concentrations. A **propensity** is the rate that determines how likely a particular reaction is to occur at a given moment, given the current state of the system.
+Capital letters denote molecule counts, while lower-case letters denote concentrations. The parameter $\Omega$ sets the scale connecting molecule counts to concentrations. A **propensity** is the rate that determines how likely a particular reaction is to occur at a given moment, given the current state of the system.
 
 The simulations use the Gillespie direct method. At each step, it selects the next reaction according to the current reaction propensities and samples the time until that reaction occurs. This gives an exact simulation of the specified continuous-time Markov model; it does not mean that every biological detail has been modelled. The implementation uses Numba to speed up the event loop, but it does not replace the event simulation with an approximate tau-leaping method. Invalid negative molecule counts cause an error rather than being silently clipped.
 
@@ -97,29 +95,25 @@ Notebook 01 contains these calculations, including a check of the reduced eigenv
 
 The Hill function is a convenient way to represent repression, but it does not describe the binding process itself. In a real gene-regulation system, a repressor protein binds to a promoter region of DNA and can prevent transcription. Binding and unbinding take time, and the number of promoter copies is finite.
 
-The project therefore includes a second model in which each gene has \(G\) promoter copies. Each copy can be in one of three states:
+The project therefore includes a second model in which each gene has $G$ promoter copies. Each copy can be in one of three states:
 
-- \(D_0\): no repressor is bound;
-- \(D_1\): one repressor is bound;
-- \(D_2\): two repressors are bound.
+- $D_0$: no repressor is bound;
+- $D_1$: one repressor is bound;
+- $D_2$: two repressors are bound.
 
-Binding moves a promoter from one state to the next and removes a free repressor protein from the available pool. Unbinding reverses this process and releases the protein. In this model, a bound repressor is protected from protein degradation. The total number of promoter copies is conserved, so the number in the three states always adds up to \(G\) for each gene.
+Binding moves a promoter from one state to the next and removes a free repressor protein from the available pool. Unbinding reverses this process and releases the protein. In this model, a bound repressor is protected from protein degradation. The total number of promoter copies is conserved, so the number in the three states always adds up to $G$ for each gene.
 
-Only promoters in state \(D_0\) contribute to transcription. The transcription rate is
+Only promoters in state $D_0$ contribute to transcription. The transcription rate is
 
-\[
-\Omega\left[\alpha_0+\alpha\frac{D_0}{G}\right].
-\]
+$$\Omega\left[\alpha_0+\alpha\frac{D_0}{G}\right]$$
 
 This keeps the maximum expression rate fixed as the number of promoter copies changes. It allows the project to study the effect of promoter copy number without also changing the maximum gene-expression level.
 
 If the free repressor concentration is held fixed, the fraction of active promoters in the fast-binding approximation is
 
-\[
-\frac{1}{1+p/K_1+p^2/(K_1K_2)}.
-\]
+$$\frac{1}{1+p/K_1+p^2/(K_1K_2)}$$
 
-For \(K_1=10\) and \(K_2=0.1\), this becomes \(1/(1+p/10+p^2)\). It resembles a Hill repression function with exponent 2, but it is not exactly the same model. For that reason, the comparison uses three versions of the system: a Hill model with \(n=2\), the rational expression above, and the explicit promoter-binding model.
+For $K_1=10$ and $K_2=0.1$, this becomes $1/(1+p/10+p^2)$. It resembles a Hill repression function with exponent 2, but it is not exactly the same model. For that reason, the comparison uses three versions of the system: a Hill model with $n=2$, the rational expression above, and the explicit promoter-binding model.
 
 The explicit model has 15 places and 24 transitions, with one promoter-conservation invariant for each of the three genes. Comparing these models helps show when a simple repression function is a reasonable approximation and when the details of binding matter. In particular, binding can introduce additional timescales, and the sequestration of free repressors can make the explicit model differ from the reduced one even when binding is fast. Increasing the overall system size does not necessarily remove fluctuations caused by having a finite number of promoter copies.
 
@@ -129,11 +123,11 @@ A central part of the project is to compare conventional measures of oscillation
 
 A time series records how a quantity changes over time. To study its shape, the project first selects a protein trace, removes the initial burn-in period, and standardises the trace. It then constructs **delay vectors**. Instead of representing the system by one measurement at a time, each point contains several measurements separated by a fixed time lag:
 
-\[
+$$
 (z_t,z_{t+\tau},\ldots,z_{t+(d-1)\tau}),
-\]
+$$
 
-where \(\tau\) is the delay and \(d\) is the embedding dimension. The resulting collection of points is called a delay embedding. It gives a geometric picture of how the signal evolves: a regular oscillation may produce points arranged around a loop.
+where $\tau$ is the delay and $d$ is the embedding dimension. The resulting collection of points is called a delay embedding. It gives a geometric picture of how the signal evolves: a regular oscillation may produce points arranged around a loop.
 
 The project then uses a method called **persistent homology**. Informally, it looks at the point cloud at many distance scales. At a small scale, nearby points form separate groups. As the distance threshold increases, groups join together and loops may appear and eventually fill in. Persistent homology records when these features appear and disappear.
 
@@ -161,7 +155,7 @@ The notebooks vary both the simulated biology and the way the resulting signals 
 | Main analysis window | From time 600 up to (but not including) 1200 |
 | Burn-in comparisons | 100, 300, and 600 time units |
 | Observation-window lengths | 300, 600, and 1200 time units, where available |
-| Hill-model evaluation | \(n=1,2,3,4\) and \(\Omega=0.25,1,4\), for 480 trajectories in total |
+| Hill-model evaluation | $n=1,2,3,4$ and $\Omega=0.25,1,4$, for 480 trajectories in total |
 | Development controls | 30 draws per control design, plus 30 separate clock trajectories |
 | Delay-embedding candidates | Delays of 4, 8, 16, and 24 samples; dimensions 2, 3, and 4; 160 points |
 | Observation-noise study | 40 underlying trajectories at each of 3 system sizes |
